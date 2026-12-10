@@ -49,3 +49,5 @@ docker service inspect mpg-plex-db-node-swarm_plex-db-node \
 docker exec \$(docker ps -q --filter name=mpg-plex-db-node-swarm) \
   python3 -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:9494/v1/health',timeout=5).status)"
 ```
+
+<!-- deployed 2026-12-10: L-plex marker node adopted into git -->
