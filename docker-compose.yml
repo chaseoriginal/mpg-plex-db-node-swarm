@@ -1,7 +1,11 @@
 services:
   plex-db-node:
     image: ghcr.io/stevezau/plex-marker-agent:1.3.0
+    container_name: mpg-plex-db-node-lplex
     user: 1000:1000
+    # HOST networking, exactly like the sibling myplex node on ore-dock-110-2.
+    # The MPG app on this host reaches the node on the published 9494.
+    network_mode: host
     environment:
       NODE_KEY: ${NODE_KEY}
       NODE_NAME: plex-db-lplex
@@ -10,32 +14,13 @@ services:
       PGID: '1000'
       TZ: America/Chicago
     volumes:
-    # BOTH volumes are NODE-LOCAL (driver=local, scope=local) and are owned
-    # by other stacks on this node. They must be declared EXTERNAL: a swarm
-    # stack that creates them would get EMPTY volumes, and the node would
-    # come up healthy against a blank Plex database.
+    # Both volumes are NODE-LOCAL (driver=local, scope=local) and are owned
+    # by other stacks on this node. The `name:` pins them to the existing
+    # volumes - without it Docker would create EMPTY ones and the node
+    # would come up healthy against a blank Plex database.
     - triplee-plex-swarm_config:/plex
     - mpg-plex-db-node_plex-db-node-config:/config
-    ports:
-    # The MPG app on this node reaches the marker node over the PUBLISHED
-    # port, and the original deployment published 9494 in HOST mode
-    # (endpoint mode vip, PublishMode host). A swarm stack that does not
-    # publish the port leaves the app unable to reach the node.
-    - target: 9494
-      published: 9494
-      protocol: tcp
-      mode: host
-    deploy:
-      replicas: 1
-      placement:
-        constraints:
-        # The Plex DB this node writes into is on THIS node. Pin by
-        # node.hostname, NOT node.role - a role-based pin can land the
-        # task on a promoted manager where the local volume is empty.
-        - node.hostname==ore-dock-110-4
-      restart_policy:
-        condition: any
-        delay: 5s
+    restart: unless-stopped
     healthcheck:
       test:
       - CMD-SHELL
@@ -48,6 +33,6 @@ services:
       start_period: 20s
 volumes:
   triplee-plex-swarm_config:
-    external: true
+    name: triplee-plex-swarm_config
   mpg-plex-db-node_plex-db-node-config:
-    external: true
+    name: mpg-plex-db-node_plex-db-node-config
