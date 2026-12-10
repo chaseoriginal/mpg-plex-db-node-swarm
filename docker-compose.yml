@@ -16,6 +16,15 @@ services:
     # come up healthy against a blank Plex database.
     - triplee-plex-swarm_config:/plex
     - mpg-plex-db-node_plex-db-node-config:/config
+    ports:
+    # The MPG app on this node reaches the marker node over the PUBLISHED
+    # port, and the original deployment published 9494 in HOST mode
+    # (endpoint mode vip, PublishMode host). A swarm stack that does not
+    # publish the port leaves the app unable to reach the node.
+    - target: 9494
+      published: 9494
+      protocol: tcp
+      mode: host
     deploy:
       replicas: 1
       placement:
