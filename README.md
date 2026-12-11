@@ -51,3 +51,5 @@ docker exec \$(docker ps -q --filter name=mpg-plex-db-node-swarm) \
 ```
 
 <!-- deployed 2026-12-10: L-plex marker node adopted into git -->
+
+<!-- gitops verification 2026-12-10 -->
